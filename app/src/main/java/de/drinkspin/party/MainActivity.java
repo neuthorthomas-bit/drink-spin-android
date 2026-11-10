@@ -21,6 +21,8 @@ public class MainActivity extends Activity {
     web.setWebChromeClient(new WebChromeClient());
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true);
+    s.setUseWideViewPort(true);
+    s.setLoadWithOverviewMode(true);
     s.setDomStorageEnabled(true);
     s.setAllowFileAccess(true);
     s.setMediaPlaybackRequiresUserGesture(false);
