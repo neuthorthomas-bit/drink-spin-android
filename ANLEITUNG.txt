@@ -1,0 +1,12 @@
+DRINK SPIN V106 – Android-App erstellen
+
+1. ZIP entpacken.
+2. Android Studio auf einem Windows-, Mac- oder Linux-Computer installieren: https://developer.android.com/studio
+3. In Android Studio: Open -> Ordner DRINK_SPIN_Android_V106 auswählen.
+4. Warten, bis Gradle-Synchronisierung fertig ist. Internet ist für den ersten Build nötig.
+5. Build -> Build Bundle(s) / APK(s) -> Build APK(s) (Menübezeichnung kann je nach Version variieren).
+6. APK liegt unter app/build/outputs/apk/debug/app-debug.apk.
+7. APK aufs Pixel 8 Pro kopieren und öffnen. Android fragt eventuell nach Erlaubnis für Installation aus dieser Quelle. Nur für vertrauenswürdige APKs erlauben.
+8. App starten und Glücksrad, Audio, Vibration und Speicherstände prüfen.
+
+Hinweise: Die HTML-Version ist unverändert eingebettet (abgesehen von nicht benötigten Manifest/Icon-Links). App-Daten liegen im lokalen WebView-Speicher und werden bei Deinstallation oder Löschen der App-Daten entfernt. Bestehende Browser-Spielstände werden nicht automatisch übernommen. Dieses Projekt erstellt eine Debug-APK für die private Nutzung; für eine langfristige Verteilung ist eine signierte Release-APK empfehlenswert.

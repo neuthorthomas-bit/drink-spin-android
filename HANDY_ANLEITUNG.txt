@@ -1,0 +1,16 @@
+DRINK SPIN V106 - APK nur mit Pixel 8 Pro bauen
+
+1. Auf github.com einloggen und neues privates Repository erstellen.
+2. Im Chrome-Browser github.com/codespaces öffnen und Codespace für das Repository erstellen (ggf. Desktopwebsite aktivieren).
+3. Diese ZIP-Datei in der Codespaces-Dateiansicht hochladen.
+4. Im Codespaces-Terminal ausführen:
+   unzip DRINK_SPIN_V106_GitHub_APK.zip -d drinkspin-temp
+   cp -a drinkspin-temp/. .
+   rm -rf drinkspin-temp DRINK_SPIN_V106_GitHub_APK.zip
+   git add . && git commit -m "DRINK SPIN V106" && git push
+5. Im Repository unter Actions den Workflow "DRINK SPIN APK bauen" öffnen.
+6. Erfolgreichen Lauf öffnen, Artifact DRINK-SPIN-V106-APK herunterladen, ZIP entpacken.
+7. app-debug.apk auf dem Pixel öffnen und Installation aus dieser Quelle erlauben.
+
+Hinweis: Die APK ist eine Debug-Build-Datei, nicht für den Play Store signiert.
+GitHub Codespaces und Actions können Nutzungslimits/Kosten haben.
