@@ -18,7 +18,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Android SDK einrichten
 
       - name: Gradle einrichten
         uses: gradle/actions/setup-gradle@v4
