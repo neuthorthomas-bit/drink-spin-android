@@ -1,0 +1,4 @@
+
+# Privater Android-Signierschluessel
+*.jks
+*.keystore
