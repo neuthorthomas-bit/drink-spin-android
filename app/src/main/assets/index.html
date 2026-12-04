@@ -793,7 +793,7 @@ function rankingData(){return players.map(p=>({name:p,count:records.filter(r=>r.
   overlay.hidden=false;
   grid.querySelector('button')?.focus();
 }
-function resolvePending(status){if(!pending)return;const entry={...pending,status};if(v118Session||!entry.manual){records.push(entry);saveRecords()}if(v118Session){v118Session.records.push(entry);v118Save();v118Render()}allTime.records.push({...entry});saveAllTime();pending=null;confirmArea.hidden=true;document.getElementById('v10913Choice').hidden=true;document.getElementById('drinkWinOverlay').hidden=true;document.getElementById('drinkWinRejected').hidden=true;document.getElementById('drinkWinOverlay').classList.remove('mische-result');drinkNotice.textContent=status==='consumed'?'':'↪ '+entry.player+': Getränk als verweigert gespeichert.';drinkNotice.hidden=status==='consumed';renderStats();renderPlayers();if(tournament&&tournament.finished)showTournamentWinner();else quickReturn()}document.getElementById('confirmDrink').onclick=()=>resolvePending('consumed');document.getElementById('skipDrink').onclick=()=>resolvePending('skipped');document.getElementById('drinkWinConsumed').onclick=()=>resolvePending('consumed');document.getElementById('drinkWinRejected').onclick=()=>{if(pending&&pending.manual)resolvePending('skipped');else v118Dismiss()};document.getElementById('clearStats').onclick=()=>{if(confirm('Aktuelle Party zurücksetzen? Die All-Time-Statistik bleibt erhalten.')){records=[];spinCount=0;round=1;historyItems=[];pending=null;confirmArea.hidden=true;drinkNotice.hidden=true;result.replaceChildren();try{localStorage.removeItem('party-spin-count');localStorage.removeItem('party-spin-history')}catch{}saveRecords();showHistory();renderStats();renderPlayers();document.getElementById("arenaSpins").textContent="0"}};// V109: random player light chase, with manual selection unchanged.
+function resolvePending(status){if(!pending)return;const entry={...pending,status};if(v118Session||!entry.manual){records.push(entry);saveRecords()}if(v118Session){v118Session.records.push(entry);v118Save();v118Render()}allTime.records.push({...entry});saveAllTime();pending=null;confirmArea.hidden=true;document.getElementById('v10913Choice').hidden=true;document.getElementById('drinkWinOverlay').hidden=true;document.getElementById('drinkWinRejected').hidden=true;document.getElementById('drinkWinOverlay').classList.remove('mische-result');drinkNotice.textContent=status==='consumed'?'':'↪ '+entry.player+': Getränk als verweigert gespeichert.';drinkNotice.hidden=status==='consumed';renderStats();renderPlayers();renderLeaderboard();renderAllTime();v118Render();if(tournament&&tournament.finished)showTournamentWinner();else quickReturn()}document.getElementById('confirmDrink').onclick=()=>resolvePending('consumed');document.getElementById('skipDrink').onclick=()=>resolvePending('skipped');document.getElementById('drinkWinConsumed').onclick=()=>resolvePending('consumed');document.getElementById('drinkWinRejected').onclick=()=>{if(pending&&pending.manual)resolvePending('skipped');else v118Dismiss()};document.getElementById('clearStats').onclick=()=>{if(confirm('Aktuelle Party zurücksetzen? Die All-Time-Statistik bleibt erhalten.')){records=[];spinCount=0;round=1;historyItems=[];pending=null;confirmArea.hidden=true;drinkNotice.hidden=true;result.replaceChildren();try{localStorage.removeItem('party-spin-count');localStorage.removeItem('party-spin-history')}catch{}saveRecords();showHistory();renderStats();renderPlayers();document.getElementById("arenaSpins").textContent="0"}};// V109: random player light chase, with manual selection unchanged.
 const v109Random=document.getElementById('v109Random');
 let v109Choosing=false;
 v109Random.onclick=()=>{
@@ -1180,12 +1180,37 @@ function paint(){display.textContent=fmt(remaining);panel.classList.toggle('v135
 function readOnlyInputTime(){return clamp(Number(minEl.value),0,999)*60+clamp(Number(secEl.value),0,59)}
 function ctx(){try{if(!audio){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;audio=new C()}if(audio.state==='suspended')audio.resume().catch(()=>{});return audio}catch(e){return null}}
 function tone(freq,duration,at,volume,type='sine'){const a=ctx();if(!a)return;try{const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(freq,at);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(Math.max(.0002,volume),at+.018);g.gain.exponentialRampToValueAtTime(.0001,at+duration);o.connect(g);g.connect(a.destination);o.start(at);o.stop(at+duration+.025)}catch(e){}}
-function drama(n){const a=ctx();if(!a)return;const t=a.currentTime+.025;const intensity=(11-n)/10; // Originaler, synthetischer Spannungs-Sound, ohne externe Audiodateien.
- tone(82+n*2,.7,t,.035+intensity*.025,'sawtooth');tone(123+n*3,.57,t+.08,.018+intensity*.018,'triangle');
- tone(n<=3?930:690,.17,t+.015,.15,'square');tone(n<=3?1175:870,.13,t+.16,.085,'sine');
- if(n<=3){tone(155,.18,t+.42,.045,'sawtooth')}
+// V149: Originaler cineastischer Countdown, ohne Casino-Fanfare.
+// Die bisherigen Sekundensignale bleiben als klare Marker hörbar.
+function drama(n){
+ const a=ctx();if(!a)return;
+ const t=a.currentTime+.015,progress=(11-n)/10;
+ // Tiefe Streicher- und Blechbläser-Anmutung: langsam steigende Dissonanz.
+ const bass=[82.41,87.31,92.50,98.00,103.83,110.00,116.54,123.47,130.81,138.59][10-n];
+ tone(bass,.87,t,.028+progress*.026,'sawtooth');
+ tone(bass*1.5,.77,t+.04,.018+progress*.024,'triangle');
+ tone(bass*2.01,.65,t+.11,.012+progress*.016,'sawtooth');
+ // Herzschlagartige Paukenschläge, die gegen Ende dichter werden.
+ tone(62,.19,t+.04,.060+progress*.025,'sine');
+ if(n<=6)tone(55,.17,t+.55,.044+progress*.022,'sine');
+ if(n<=3){
+   tone(46.25,.36,t+.30,.075,'sawtooth');
+   tone(69.30,.27,t+.62,.060,'triangle');
+   tone(277.18,.42,t+.36,.033,'sawtooth');
+ }
+ // Bewährter Sekunden-Tick bleibt unverändert als separates Signal.
+ tone(n<=3?930:690,.14,t,.11,'square');
+ tone(n<=3?1175:870,.12,t+.15,.065,'sine');
 }
-function finale(){const a=ctx();if(!a)return;const t=a.currentTime+.025;[196,247,294,392].forEach((f,i)=>tone(f,1.5,t+i*.04,.075,'sawtooth'));[880,659,523].forEach((f,i)=>tone(f,.35,t+i*.22,.15,'square'))}
+function finale(){
+ const a=ctx();if(!a)return;const t=a.currentTime+.02;
+ // Filmisches Finale: tiefer Einschlag, orchestraler Moll-Akkord und Nachhall.
+ tone(49,.90,t,.115,'sawtooth');
+ tone(73.42,.85,t+.025,.09,'triangle');
+ [146.83,174.61,220,293.66,349.23].forEach((f,i)=>tone(f,1.85,t+.07+i*.018,.052,'sawtooth'));
+ tone(587.33,.55,t+.14,.052,'triangle');
+ tone(43.65,.32,t+.35,.078,'sine');
+}
 function stop(){if(interval!==null){clearInterval(interval);interval=null}running=false}
 function tick(){if(!running)return;const next=Math.max(0,Math.ceil((endAt-performance.now())/1000));if(next!==remaining){remaining=next;if(next<=10&&next>0&&lastAnnounced!==next){lastAnnounced=next;drama(next)}if(next===0){stop();finale();status.textContent='⏰ Zeit abgelaufen!'}}paint()}
 start.addEventListener('click',()=>{if(running)return;ctx();if(remaining<=0||remaining===readOnlyInputTime())remaining=readTime();if(remaining<=0){status.textContent='Bitte eine Dauer größer als 0 einstellen.';return}running=true;lastAnnounced=null;endAt=performance.now()+remaining*1000;status.textContent='Countdown läuft …';tick();interval=setInterval(tick,80)});
