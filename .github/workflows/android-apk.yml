@@ -1,4 +1,5 @@
-name: DRINK SPIN APK bauen
+
+name: DRINK SPIN APK und AAB bauen
 
 on:
   push:
@@ -8,6 +9,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Projekt herunterladen
         uses: actions/checkout@v4
@@ -18,7 +20,6 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-
       - name: Gradle einrichten
         uses: gradle/actions/setup-gradle@v4
 
@@ -28,15 +29,21 @@ jobs:
         run: |
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/drinkspin-release.jks"
 
-      - name: Signierte APK bauen
+      - name: Signierte APK und AAB bauen
         env:
           DRINKSPIN_KEYSTORE_PATH: ${{ runner.temp }}/drinkspin-release.jks
           DRINKSPIN_STORE_PASSWORD: ${{ secrets.DRINKSPIN_STORE_PASSWORD }}
           DRINKSPIN_KEY_PASSWORD: ${{ secrets.DRINKSPIN_KEY_PASSWORD }}
-        run: gradle :app:assembleRelease --no-daemon
+        run: gradle :app:assembleRelease :app:bundleRelease --no-daemon
 
       - name: APK bereitstellen
         uses: actions/upload-artifact@v4
         with:
-          name: DRINK-SPIN-V108-APK
+          name: DRINK-SPIN-APK
           path: app/build/outputs/apk/release/app-release.apk
+
+      - name: AAB fuer Google Play bereitstellen
+        uses: actions/upload-artifact@v4
+        with:
+          name: DRINK-SPIN-AAB
+          path: app/build/outputs/bundle/release/app-release.aab
