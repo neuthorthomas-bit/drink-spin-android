@@ -8,8 +8,8 @@ android {
         applicationId "de.drinkspin.party"
         minSdk 26
         targetSdk 36
-        versionCode 149
-        versionName "149.0"
+        versionCode 150
+        versionName "150.0"
     }
 
     signingConfigs {
