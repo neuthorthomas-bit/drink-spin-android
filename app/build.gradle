@@ -2,12 +2,12 @@ plugins { id "com.android.application" }
 
 android {
     namespace "de.drinkspin.party"
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId "de.drinkspin.party"
         minSdk 26
-        targetSdk 35
+        targetSdk 36
         versionCode 149
         versionName "149.0"
     }
